@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NileLeave · Leave Management for South Sudan</title>
+<link rel="icon" id="favicon">
+<style>
+:root{
+  --navy:#0e2f56; --navy2:#123d6d; --green:#0a7a52; --gold:#f2b632; --red:#c0392b;
+  --ink:#16202c; --muted:#5d6b7a; --line:#e2e7ee; --bg:#f3f5f8; --card:#fff;
+  --ok:#1f8a4c; --warn:#b7791f; --bad:#b42318; --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45}
+button,input,select,textarea{font:inherit}
+a{color:var(--navy2)}
+.hidden{display:none!important}
+
+/* ---------- Login ---------- */
+#login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0b2240}
+#login .scene{position:absolute;inset:0;width:100%;height:100%}
+#login .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,20,40,.55),rgba(6,20,40,.05) 60%)}
+.login-wrap{position:relative;z-index:2;width:min(1100px,94vw);display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.login-intro{color:#fff}
+.login-intro .brand{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.login-intro .brand svg{width:58px;height:58px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+.login-intro .brand b{font-size:28px;letter-spacing:.3px;display:block}
+.login-intro .brand span{opacity:.85;font-size:13px}
+.login-intro h1{font-size:40px;line-height:1.12;margin:0 0 14px;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.login-intro p{font-size:16px;max-width:480px;opacity:.92;margin:0 0 22px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px);padding:6px 12px;border-radius:99px;font-size:12.5px}
+.login-card{background:rgba(255,255,255,.96);border-radius:20px;padding:30px;box-shadow:0 30px 70px rgba(0,0,0,.35)}
+.login-card h2{margin:0 0 4px;font-size:22px}
+.login-card .co{color:var(--muted);margin-bottom:20px}
+.demo{margin-top:16px;padding:12px;border-radius:10px;background:#f1f6fb;font-size:12.5px;color:#334}
+.demo button{margin-top:6px}
+.flagbar{height:6px;border-radius:6px;margin:0 0 18px;background:linear-gradient(90deg,#111 0 25%,#fff 25% 30%,#c8102e 30% 70%,#fff 70% 75%,#0b7a3e 75%)}
+
+/* ---------- App shell ---------- */
+#app{display:flex;min-height:100vh}
+aside{width:236px;flex-shrink:0;background:var(--navy);color:#dfe8f3;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:hidden}
+aside .pattern{position:absolute;inset:auto 0 0 0;height:260px;opacity:.16;pointer-events:none}
+aside .top{display:flex;gap:10px;align-items:center;padding:18px 16px 14px;position:relative}
+aside .top svg,aside .top img{width:38px;height:38px;border-radius:10px;object-fit:cover;flex-shrink:0}
+aside .top b{display:block;color:#fff;font-size:15px}
+aside .top span{font-size:11.5px;opacity:.75;display:block;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav{padding:6px 10px;position:relative;flex:1;overflow:auto}
+nav button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:#dfe8f3;padding:9px 12px;border-radius:9px;cursor:pointer;text-align:left;font-size:13.5px;margin-bottom:2px}
+nav button:hover{background:rgba(255,255,255,.08)}
+nav button.on{background:#fff;color:var(--navy);font-weight:600}
+nav .ic{width:18px;text-align:center}
+nav .badge{margin-left:auto;background:var(--gold);color:#3a2a00;border-radius:99px;font-size:11px;padding:1px 7px;font-weight:700}
+aside .me{padding:14px 16px;border-top:1px solid rgba(255,255,255,.12);position:relative;font-size:12.5px}
+aside .me b{color:#fff;display:block}
+aside .me button{margin-top:10px;width:100%;background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:6px;cursor:pointer}
+main{flex:1;min-width:0;padding:0 0 40px}
+.hero{position:relative;height:200px;overflow:hidden;color:#fff}
+.hero svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.hero .in{position:relative;z-index:1;padding:26px 30px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;background:linear-gradient(90deg,rgba(8,26,50,.72),rgba(8,26,50,.1));height:100%}
+.hero h1{margin:0;font-size:24px}
+.hero p{margin:4px 0 0;opacity:.9}
+.content{padding:22px 30px;max-width:1280px}
+.mtop{margin-top:-40px;position:relative;z-index:2}
+.menu-btn{display:none;position:fixed;top:12px;left:12px;z-index:30;background:var(--navy);color:#fff;border:0;border-radius:10px;width:42px;height:42px;font-size:20px}
+
+/* ---------- Components ---------- */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.card h3{margin:0 0 12px;font-size:15px}
+.stat b{font-size:30px;display:block;line-height:1.1}
+.stat span{color:var(--muted);font-size:12.5px}
+.bal .t{display:flex;justify-content:space-between;font-weight:600}
+.bal .t small{color:var(--muted);font-weight:400}
+.bal .n{font-size:26px;font-weight:700;margin:6px 0 4px}
+.bal .n small{font-size:13px;color:var(--muted);font-weight:400}
+.bar{height:7px;background:#e8edf3;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px}
+.sub{color:var(--muted);font-size:12px;margin-top:6px}
+.btn{border:0;border-radius:9px;padding:9px 15px;cursor:pointer;font-weight:600;background:var(--navy2);color:#fff}
+.btn:hover{filter:brightness(1.1)}
+.btn.g{background:var(--ok)}.btn.r{background:var(--bad)}.btn.gold{background:var(--gold);color:#2b2000}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.btn.wide{width:100%}
+label{display:block;font-weight:600;font-size:12.5px;margin:12px 0 5px}
+input,select,textarea{width:100%;border:1px solid #cfd7e2;border-radius:9px;padding:9px 11px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid #9cc3ee;border-color:#5b95d5}
+textarea{min-height:80px;resize:vertical}
+.row{display:flex;gap:12px}.row>*{flex:1}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);padding:9px 10px;border-bottom:1px solid var(--line);background:#f8fafc}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl{overflow:auto;border:1px solid var(--line);border-radius:10px}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:600}
+.tag.Pending{background:#fff4dc;color:#8a5a00}.tag.Approved{background:#e3f5ea;color:#17683a}
+.tag.Rejected{background:#fde7e5;color:#9d1d12}.tag.Cancelled{background:#eceff3;color:#56606c}
+.tag.Active{background:#e3f5ea;color:#17683a}.tag.Inactive{background:#eceff3;color:#56606c}
+.info{background:#eef5fd;border:1px solid #cfe2f6;color:#1f3d5e;padding:10px 12px;border-radius:9px;margin-top:12px;font-size:13px}
+.info.bad{background:#fdeeed;border-color:#f3c6c1;color:#7d1a10}
+.muted{color:var(--muted)}
+.empty{color:var(--muted);padding:12px 0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.head h2{margin:0;font-size:20px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.filters>*{width:auto;min-width:160px}
+.note{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.note i{width:8px;height:8px;border-radius:9px;background:var(--gold);margin-top:6px;flex-shrink:0}
+.note.read i{background:#cfd7e2}
+.note small{color:var(--muted);display:block}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.cal .dh{background:#f8fafc;padding:8px;font-size:11.5px;font-weight:700;color:var(--muted);text-align:center;border-bottom:1px solid var(--line)}
+.cal .d{min-height:96px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;font-size:12px}
+.cal .d:nth-child(7n){border-right:0}
+.cal .d.out{background:#fafbfc;color:#b5bec9}
+.cal .d.we{background:#fbfaf6}
+.cal .d.today .num{background:var(--navy2);color:#fff;border-radius:99px;padding:0 7px}
+.cal .ev{display:block;margin-top:3px;padding:2px 6px;border-radius:6px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev.a{background:#e3f5ea;color:#17683a}.ev.p{background:#fff4dc;color:#8a5a00}.ev.h{background:#fde7e5;color:#9d1d12}
+.legend{display:flex;gap:10px;margin-top:10px;font-size:12px}
+.modal{position:fixed;inset:0;background:rgba(10,22,40,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal .box{background:#fff;border-radius:16px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:13.5px}.kv div:nth-child(odd){color:var(--muted)}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:10px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:360px}
+.logo-prev{width:64px;height:64px;border-radius:14px;border:1px solid var(--line);object-fit:cover;display:block}
+.hbar{display:flex;align-items:center;gap:8px;margin:6px 0}
+.hbar span{width:150px;font-size:12.5px}
+.hbar .bar{flex:1}
+.hbar b{width:28px;text-align:right;font-size:12.5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.relief{margin-top:16px;padding:14px;border:1px dashed #9cc3ee;border-radius:12px;background:#f5f9fe}
+.relief label:first-of-type{margin-top:10px}
+.card.cover{border-left:5px solid var(--gold)}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:700;flex-shrink:0;overflow:hidden;vertical-align:middle;letter-spacing:.3px}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.who{display:flex;align-items:center;gap:10px}
+.photo-box{display:flex;align-items:center;gap:16px;padding:14px;border:1px dashed #9cc3ee;border-radius:12px;background:#f5f9fe;margin-top:6px}
+.photo-ph{width:96px;height:96px;border-radius:50%;border:2px dashed #9fb3c8;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#5d6b7a;font-size:11px;background:#fff;overflow:hidden;flex-shrink:0;cursor:pointer;text-align:center}
+.photo-ph span{font-size:26px;line-height:1}
+.photo-ph img{width:100%;height:100%;object-fit:cover}
+.photo-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.photo-btns label{margin:0}
+aside .me .who{margin-bottom:2px}
+.hero .who .av{border:3px solid rgba(255,255,255,.85);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+@media print{aside,.hero,.noprint,.menu-btn{display:none!important}.content{padding:0}.mtop{margin-top:0}}
+@media(max-width:900px){
+  .login-wrap{grid-template-columns:1fr}.login-intro h1{font-size:28px}.login-intro p,.pills{display:none}
+  aside{position:fixed;z-index:40;left:-260px;transition:left .2s}aside.open{left:0}
+  .menu-btn{display:block}.hero .in{padding-left:66px}
+  .g2,.g3,.g4{grid-template-columns:1fr}.content{padding:16px}.row{flex-direction:column;gap:0}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section id="login">
+  <div id="loginScene"></div>
+  <div class="shade"></div>
+  <div class="login-wrap">
+    <div class="login-intro">
+      <div class="brand"><span id="loginLogo"></span><div><b>NileLeave</b><span>Leave management for South Sudan</span></div></div>
+      <h1>Apply for leave in a minute.<br>No paper, no lost forms.</h1>
+      <p>Built for companies, NGOs and institutions in South Sudan. Entitlements follow the Labour Act, 2017, and South Sudan's public holidays are counted out automatically.</p>
+      <div class="pills"><span>Juba · Wau · Malakal · Bor · Yei · Torit</span><span>Labour Act, 2017</span><span>Works on phones</span><span>Free hosting</span></div>
+    </div>
+    <div class="login-card">
+      <div class="flagbar"></div>
+      <h2>Sign in</h2>
+      <div class="co" id="loginCo"></div>
+      <form id="loginForm">
+        <label>Email</label><input id="lEmail" type="email" autocomplete="username" required>
+        <label>Password</label><input id="lPass" type="password" autocomplete="current-password" required>
+        <div id="lErr" class="info bad hidden"></div>
+        <button class="btn wide" style="margin-top:16px;padding:11px">Sign in</button>
+      </form>
+      <div class="demo"><b>Demo accounts</b><br>HR: hr@demo.ss / hr123 · Staff: achol@demo.ss / staff123<br>
+        <button class="btn sm ghost" type="button" onclick="demoFill('hr')">Use HR demo</button>
+        <button class="btn sm ghost" type="button" onclick="demoFill('staff')">Use staff demo</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<button class="menu-btn" onclick="document.querySelector('aside').classList.toggle('open')">☰</button>
+<div id="app" class="hidden">
+  <aside>
+    <div class="top"><span id="sideLogo"></span><div><b>NileLeave</b><span id="sideCo"></span></div></div>
+    <nav id="nav"></nav>
+    <div class="me"><div class="who"><span id="meAv"></span><div><b id="meName"></b><span id="meRole"></span></div></div><button onclick="logout()">Sign out</button></div>
+    <div class="pattern" id="sidePattern"></div>
+  </aside>
+  <main>
+    <div class="hero"><div id="heroScene"></div><div class="in"><div><h1 id="hTitle"></h1><p id="hSub"></p></div><div id="hAct"></div></div></div>
+    <div class="content mtop" id="view"></div>
+  </main>
+</div>
+<div id="modalRoot"></div>
+
+<script>
+/* =========================================================
+   NileLeave · single-file leave management system
+   Data is kept in this browser (localStorage). Passwords are SHA-256 hashed.
+   All storage access goes through load()/save() so it can move to a server later.
+   ========================================================= */
+
+/* ---------- SHA-256 (works offline and from file://) ---------- */
+function sha256(ascii){
+  function rr(v,a){return(v>>>a)|(v<<(32-a))}
+  var mp=Math.pow,mw=mp(2,32),res='',words=[],bl=ascii.length*8,hash=[],k=[],pc=0,isC={};
+  ascii=unescape(encodeURIComponent(ascii));bl=ascii.length*8;
+  for(var c=2;pc<64;c++){if(!isC[c]){for(var i=0;i<313;i+=c)isC[i]=c;hash[pc]=(mp(c,.5)*mw)|0;k[pc++]=(mp(c,1/3)*mw)|0}}
+  hash=hash.slice(0,8);ascii+='\x80';while(ascii.length%64-56)ascii+='\x00';
+  for(i=0;i<ascii.length;i++){var j=ascii.charCodeAt(i);words[i>>2]|=j<<((3-i)%4)*8}
+  words[words.length]=((bl/mw)|0);words[words.length]=bl;
+  for(j=0;j<words.length;){var w=words.slice(j,j+=16),oh=hash;hash=hash.slice(0,8);
+    for(i=0;i<64;i++){var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];
+      var t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(t1+t2)|0].concat(hash);hash[4]=(hash[4]+t1)|0;hash.length=8}
+    for(i=0;i<8;i++)hash[i]=(hash[i]+oh[i])|0}
+  for(i=0;i<8;i++)for(j=3;j+1;j--){var b=(hash[i]>>(j*8))&255;res+=((b<16)?0:'')+b.toString(16)}
+  return res;
+}
+
+/* ---------- Artwork: logo, landscapes, pattern ---------- */
+var uid=0;
+function logoSVG(){
+  var g='lg'+(uid++);
+  return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="'+g+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#123d6d"/><stop offset="1" stop-color="#0a7a52"/></linearGradient></defs>'+
+  '<rect width="64" height="64" rx="16" fill="url(#'+g+')"/>'+
+  '<polygon fill="#f2b632" points="32,9 35.6,19.4 46.6,19.6 37.8,26.2 41,36.8 32,30.5 23,36.8 26.2,26.2 17.4,19.6 28.4,19.4"/>'+
+  '<path d="M8 46c7-6 13-6 19 0s12 6 19 0 9-5 10-4" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round"/>'+
+  '<path d="M10 55c6-4.5 11-4.5 16 0s11 4.5 16 0 9-4 12-3" fill="none" stroke="#8fd3ff" stroke-width="3" stroke-linecap="round" opacity=".9"/></svg>';
+}
+function companyLogo(){return DB&&DB.company.logo?'<img src="'+DB.company.logo+'" alt="">':logoSVG()}
+
+/* acacia tree silhouette at x,y with scale s */
+function acacia(x,y,s,f){
+  return '<g transform="translate('+x+','+y+') scale('+s+')" fill="'+f+'">'+
+   '<path d="M-4 0 L-2 -60 L-16 -86 L-12 -88 L0 -66 L10 -92 L14 -90 L3 -60 L4 0Z"/>'+
+   '<path d="M-95 -92 C-80 -112 -40 -118 -10 -114 C10 -126 55 -124 80 -110 C100 -104 108 -96 96 -90 C70 -84 30 -86 0 -84 C-30 -86 -70 -82 -92 -84 C-102 -86 -102 -88 -95 -92Z"/></g>';
+}
+/* long-horned cattle silhouette */
+function cow(x,y,s,f,flip){
+  return '<g transform="translate('+x+','+y+') scale('+(flip?-s:s)+','+s+')" fill="'+f+'">'+
+   '<path d="M0 0 L2 -16 C4 -24 14 -28 30 -27 C42 -26 50 -26 56 -30 L62 -34 C64 -36 68 -36 70 -33 L72 -30 C74 -28 73 -24 70 -23 L64 -20 C60 -14 58 -8 58 0 L55 0 L54 -10 L48 -12 L46 0 L43 0 L42 -12 L18 -12 L16 0 L13 0 L12 -10 L6 -8 L4 0Z"/>'+
+   '<path d="M62 -34 C56 -46 50 -54 42 -58 C52 -56 60 -48 65 -37Z M68 -35 C72 -48 78 -56 88 -60 C80 -54 75 -46 71 -34Z"/></g>';
+}
+function scene(kind){
+  var id='s'+(uid++), day=kind==='day';
+  var sky=day?['#2d6fb3','#79b7e8','#f6d79a']:['#0b2242','#3b2a5c','#c4553a','#f5a33b'];
+  var stops=sky.map(function(c,i){return '<stop offset="'+(i/(sky.length-1))+'" stop-color="'+c+'"/>'}).join('');
+  var sil=day?'#1f3b2c':'#1a1324', hill1=day?'#6c8fa8':'#5a3b62', hill2=day?'#4d7088':'#3f2a4b';
+  var s='<svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs>'+
+   '<linearGradient id="'+id+'sky" x1="0" y1="0" x2="0" y2="1">'+stops+'</linearGradient>'+
+   '<radialGradient id="'+id+'sun"><stop offset="0" stop-color="#fff6d6"/><stop offset=".35" stop-color="#ffd36b"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>'+
+   '<linearGradient id="'+id+'riv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+(day?'#9fd0f0':'#f3a24a')+'"/><stop offset="1" stop-color="'+(day?'#2f78b5':'#6a3150')+'"/></linearGradient>'+
+   '<linearGradient id="'+id+'gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+(day?'#9a9a4a':'#4b2b36')+'"/><stop offset="1" stop-color="'+(day?'#3d5a2a':'#1c1220')+'"/></linearGradient>'+
+   '</defs><rect width="1600" height="900" fill="url(#'+id+'sky)"/>';
+  if(!day){ for(var i=0;i<60;i++){var sx=(i*137)%1600, sy=(i*53)%260; s+='<circle cx="'+sx+'" cy="'+sy+'" r="'+(i%3?1:1.6)+'" fill="#fff" opacity="'+(0.25+((i*7)%10)/20)+'"/>';} }
+  s+='<circle cx="1120" cy="'+(day?250:520)+'" r="'+(day?190:260)+'" fill="url(#'+id+'sun)"/><circle cx="1120" cy="'+(day?250:520)+'" r="'+(day?46:70)+'" fill="'+(day?'#fffbe8':'#ffe39a')+'"/>';
+  if(day) s+='<g fill="#fff" opacity=".75"><ellipse cx="300" cy="160" rx="120" ry="26"/><ellipse cx="380" cy="146" rx="80" ry="28"/><ellipse cx="760" cy="110" rx="140" ry="22"/><ellipse cx="1400" cy="190" rx="110" ry="20"/></g>';
+  /* distant hills (Jebel Kujur style) */
+  s+='<path d="M0 560 C120 520 210 470 330 480 C420 488 470 430 560 420 C650 410 720 470 820 500 C930 530 1010 500 1120 512 C1240 525 1330 470 1440 480 C1520 488 1570 520 1600 530 L1600 900 L0 900Z" fill="'+hill1+'"/>';
+  s+='<path d="M0 610 C150 580 260 600 400 585 C540 570 640 600 760 598 C900 596 1000 570 1150 580 C1300 590 1450 600 1600 590 L1600 900 L0 900Z" fill="'+hill2+'"/>';
+  /* plain */
+  s+='<path d="M0 640 C300 625 600 650 900 640 C1200 630 1400 648 1600 640 L1600 900 L0 900Z" fill="url(#'+id+'gr)"/>';
+  /* the Nile */
+  s+='<path d="M1600 660 C1400 668 1250 676 1120 690 C960 708 900 740 760 760 C600 782 420 800 300 840 C220 866 160 890 120 900 L560 900 C620 860 760 830 900 800 C1050 770 1150 730 1290 705 C1400 686 1500 676 1600 672Z" fill="url(#'+id+'riv)" opacity=".95"/>';
+  s+='<g stroke="#fff" stroke-opacity="'+(day?.55:.35)+'" stroke-width="3" stroke-linecap="round"><path d="M1120 700 L1190 696"/><path d="M930 760 L1010 750"/><path d="M640 812 L740 798"/><path d="M400 860 L500 846"/></g>';
+  /* trees, cattle, reeds */
+  s+=acacia(210,700,1.15,sil)+acacia(470,668,.7,sil)+acacia(1380,690,1.3,sil)+acacia(1530,660,.6,sil)+acacia(860,655,.45,sil);
+  s+=cow(560,720,1.15,sil)+cow(660,728,1,sil,true)+cow(1210,668,.75,sil)+cow(330,758,1.25,sil,true);
+  s+='<g stroke="'+sil+'" stroke-width="3" stroke-linecap="round">';
+  for(var r=0;r<40;r++){var rx=40+r*41, ry=880-(r%4)*6; s+='<path d="M'+rx+' 900 Q'+(rx+((r%2)?8:-8))+' '+(ry-30)+' '+(rx+((r%3)-1)*12)+' '+(ry-60-(r%5)*8)+'" fill="none"/>';}
+  s+='</g>';
+  /* birds */
+  s+='<g fill="none" stroke="'+(day?'#1d3557':'#21142b')+'" stroke-width="3" stroke-linecap="round"><path d="M520 240 q12 -12 24 0 q12 -12 24 0"/><path d="M590 200 q9 -9 18 0 q9 -9 18 0"/><path d="M640 262 q8 -8 16 0 q8 -8 16 0"/></g>';
+  return s+'</svg>';
+}
+function pattern(){
+  var s='<svg viewBox="0 0 240 260" preserveAspectRatio="xMidYMax slice" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">';
+  var cols=['#f2b632','#ffffff','#0a7a52','#c8102e'];
+  for(var y=0;y<13;y++)for(var x=0;x<12;x++){var c=cols[(x+y)%4];var px=x*20+(y%2?10:0),py=y*20;
+    s+='<polygon points="'+px+','+(py+18)+' '+(px+10)+','+py+' '+(px+20)+','+(py+18)+'" fill="'+c+'" opacity="'+((x*y)%3?.6:1)+'"/>';}
+  return s+'</svg>';
+}
+
+/* ---------- Dates ---------- */
+function pad(n){return(n<10?'0':'')+n}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function parse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function today(){return iso(new Date())}
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmt(s){if(!s)return'—';var d=parse(s);return pad(d.getDate())+' '+MON[d.getMonth()]+' '+d.getFullYear()}
+function range(a,b){var x=parse(a),y=parse(b);if(a===b)return fmt(a);return pad(x.getDate())+' '+MON[x.getMonth()]+(x.getFullYear()!==y.getFullYear()?' '+x.getFullYear():'')+' – '+fmt(b)}
+function fmtT(t){var d=new Date(t);return fmt(iso(d))+', '+pad(d.getHours())+':'+pad(d.getMinutes())}
+function isHoliday(s){return DB.holidays.some(function(h){return h.date===s})}
+function isWeekend(d){var w=d.getDay();return w===0||(w===6&&!DB.settings.satWork)}
+function workDays(a,b){
+  if(!a||!b||b<a)return 0;var n=0,d=parse(a),e=parse(b);
+  while(d<=e){if(!isWeekend(d)&&!isHoliday(iso(d)))n++;d.setDate(d.getDate()+1)}return n;
+}
+
+/* ---------- Storage ---------- */
+var KEY='nileleave_v1',DB=null,ME=null,PAGE='dash',CAL=null;
+function load(){try{var s=localStorage.getItem(KEY);DB=s?JSON.parse(s):seed()}catch(e){DB=seed()}save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+function nid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+
+function seed(){
+  var y=new Date().getFullYear(),t=today();
+  function off(n){var d=new Date();d.setDate(d.getDate()+n);return iso(d)}
+  var users=[
+   {id:'u1',name:'Rebecca Nyandeng',email:'hr@demo.ss',pass:sha256('hr123'),role:'hr',title:'HR Officer',dept:'Human Resources',gender:'F',phone:'+211 912 000 101',start:'2019-02-01',active:true},
+   {id:'u2',name:'Achol Deng',email:'achol@demo.ss',pass:sha256('staff123'),role:'staff',title:'Accountant',dept:'Finance',gender:'F',phone:'+211 920 000 202',start:'2022-06-15',active:true},
+   {id:'u3',name:'James Lado Wani',email:'james@demo.ss',pass:sha256('staff123'),role:'staff',title:'Logistics Officer',dept:'Operations',gender:'M',phone:'+211 915 000 303',start:'2021-03-01',active:true},
+   {id:'u4',name:'Mary Ayen Garang',email:'mary@demo.ss',pass:sha256('staff123'),role:'staff',title:'Programme Officer',dept:'Programmes',gender:'F',phone:'+211 921 000 404',start:'2010-08-01',active:true},
+   {id:'u5',name:'Peter Malual Kuol',email:'peter@demo.ss',pass:sha256('staff123'),role:'staff',title:'ICT Officer',dept:'ICT',gender:'M',phone:'+211 916 000 505',start:'2024-01-08',active:true},
+   {id:'u6',name:'Grace Poni Lemi',email:'grace@demo.ss',pass:sha256('staff123'),role:'staff',title:'Field Coordinator',dept:'Programmes',gender:'F',phone:'+211 922 000 606',start:'2018-11-01',active:true},
+   {id:'u7',name:'Daniel Gatluak Riek',email:'daniel@demo.ss',pass:sha256('staff123'),role:'staff',title:'Driver',dept:'Administration',gender:'M',phone:'+211 917 000 707',start:'2023-04-03',active:true}
+  ];
+  return {
+   company:{name:'Demo Company Ltd',city:'Juba',state:'Central Equatoria',address:'Plot 12, Ministries Road, Juba',phone:'+211 912 000 000',email:'hr@demo.ss',logo:null},
+   settings:{satWork:false},
+   leaveTypes:[
+    {id:'annual',name:'Annual Leave',days:21,color:'#123d6d',note:'Labour Act s.60: 21 days (1–3 yrs), 25 (3–15 yrs), 30 (15+ yrs)'},
+    {id:'sick',name:'Sick Leave',days:14,color:'#c0392b',note:'Set by company policy'},
+    {id:'maternity',name:'Maternity Leave',days:90,color:'#a0457a',gender:'F',note:'Labour Act s.64: 90 days fully paid'},
+    {id:'paternity',name:'Paternity Leave',days:14,color:'#2a7ab0',gender:'M',note:'Labour Act s.65: two weeks'},
+    {id:'compassionate',name:'Compassionate Leave',days:5,color:'#7a5c2e',note:'Set by company policy'},
+    {id:'study',name:'Study Leave',days:10,color:'#0a7a52',note:'Set by company policy'}
+   ],
+   holidays:[
+    {date:'2026-01-01',name:"New Year's Day"},{date:'2026-07-09',name:'Independence Day'},{date:'2026-07-30',name:"Martyrs' Day"},
+    {date:'2026-12-24',name:'Christmas Eve'},{date:'2026-12-25',name:'Christmas Day'},{date:'2026-12-26',name:'Christmas Holiday'},
+    {date:'2027-01-01',name:"New Year's Day"},{date:'2027-03-10',name:'Eid al-Fitr (to confirm)'},{date:'2027-03-26',name:'Good Friday'},
+    {date:'2027-03-27',name:'Holy Saturday'},{date:'2027-03-28',name:'Easter Sunday'},{date:'2027-03-29',name:'Easter Monday'},
+    {date:'2027-05-01',name:'Labour Day'},{date:'2027-05-03',name:'Labour Day (observed)'},{date:'2027-05-16',name:'SPLA Day'},
+    {date:'2027-05-17',name:'Eid al-Adha (to confirm)'},{date:'2027-07-09',name:'Independence Day'},{date:'2027-07-30',name:"Martyrs' Day"},
+    {date:'2027-12-24',name:'Christmas Eve'},{date:'2027-12-25',name:'Christmas Day'},{date:'2027-12-26',name:'Christmas Holiday'}
+   ],
+   users:users,
+   requests:[
+    mk('u2','annual',off(-20),off(-16),'Family visit in Bor','James Lado Wani','Approved','Enjoy your leave.','Pay suppliers on Friday; reconcile petty cash'),
+    mk('u3','sick',off(-9),off(-8),'Malaria treatment','','Approved',''),
+    mk('u6','annual',off(3),off(9),'Travel to Yei for a family wedding','Mary Ayen Garang','Pending','','Weekly field reports; attend the partners meeting on Thursday'),
+    mk('u7','compassionate',off(5),off(6),'Funeral in Malakal','James Lado Wani','Pending','','Morning staff pick-ups and the airport run'),
+    mk('u5','study',off(12),off(16),'Final exams, University of Juba','Achol Deng','Pending','','Reset staff passwords; check the internet line daily'),
+    mk('u4','annual',off(-1),off(2),'Rest','Grace Poni Lemi','Approved','','Programme budget follow-up; reply to donor emails')
+   ],
+   notes:[]
+  };
+  function mk(u,ty,a,b,r,h,st,c,du){return {id:nid(),userId:u,typeId:ty,start:a,end:b,days:0,reason:r,handover:h,duties:du||'',contact:'',status:st,comment:c,applied:Date.now()-86400000*3,decided:st==='Pending'?null:Date.now()-86400000}}
+}
+function fixDays(){DB.requests.forEach(function(r){if(!r.days)r.days=workDays(r.start,r.end);
+  if(r.reliefId===undefined){var h=DB.users.find(function(u){return r.handover&&u.name===r.handover});r.reliefId=h?h.id:'';}
+  if(r.duties===undefined)r.duties='';})}
+function relief(r){return r.reliefId?user(r.reliefId):null}
+function reliefBusy(uid,a,b,skip){return DB.requests.find(function(x){return x.userId===uid&&x.id!==skip&&(x.status==='Approved'||x.status==='Pending')&&x.start<=b&&x.end>=a})}
+var AVC=['#123d6d','#0a7a52','#a0457a','#b7791f','#2a7ab0','#7a5c2e','#5b4bb7','#c0392b'];
+function initials(n){var p=String(n||'?').trim().split(/\s+/);return ((p[0]||'?')[0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase()}
+function avatar(u,sz){sz=sz||32;var h=0,n=u&&u.name||'?';for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%997;
+  return '<span class="av" style="width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz*.38)+'px;background:'+AVC[h%AVC.length]+'" title="'+esc(n)+'">'+(u&&u.photo?'<img src="'+u.photo+'" alt="'+esc(n)+'">':esc(initials(n)))+'</span>'}
+/* shrink an uploaded picture to a 240 x 240 square JPEG so storage stays small */
+function readPhoto(file,cb){
+  if(!file)return;if(!/^image\//.test(file.type)){toast('Choose a picture file (JPG or PNG).');return}
+  if(file.size>8000000){toast('That picture is too large. Use one under 8 MB.');return}
+  var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var S=240,c=document.createElement('canvas');c.width=c.height=S;
+    var m=Math.min(im.width,im.height),x=(im.width-m)/2,y=(im.height-m)/2;var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,S,S);g.drawImage(im,x,y,m,m,0,0,S,S);cb(c.toDataURL('image/jpeg',0.82))};
+    im.onerror=function(){toast('That file could not be read as a picture.')};im.src=fr.result};fr.readAsDataURL(file)}
+function photoBox(u,src,inputFn,removeFn){
+  return '<div class="photo-box"><label class="photo-ph" title="Upload photo">'+(src?'<img src="'+src+'" alt="">':'<span>📷</span>Add photo')+'<input type="file" accept="image/*" class="hidden" onchange="'+inputFn+'(this.files[0])"></label>'+
+   '<div><b>Employee photo</b><div class="sub" style="margin-top:2px">A clear head-and-shoulders photo. It is cropped to a square and shown beside the name across the system.</div>'+
+   '<div class="photo-btns"><label class="btn sm">⬆ '+(src?'Change photo':'Upload photo')+'<input type="file" accept="image/*" class="hidden" onchange="'+inputFn+'(this.files[0])"></label>'+(src?'<button type="button" class="btn sm ghost" onclick="'+removeFn+'()">Remove</button>':'')+'</div></div></div>'}
+function reliefLine(r){var p=relief(r);return p?avatar(p,22)+' '+esc(p.name)+(p.phone?' · '+esc(p.phone):''):'<span class="muted">Not named</span>'}
+
+/* ---------- Domain helpers ---------- */
+function user(id){return DB.users.find(function(u){return u.id===id})||{name:'?'}}
+function ltype(id){return DB.leaveTypes.find(function(t){return t.id===id})||{name:id,days:0}}
+function yearsService(u,yr){if(!u.start)return 0;var s=parse(u.start);return (new Date(yr,0,1)-s)/31557600000}
+function entitlement(u,t,yr){
+  if(t.id==='annual'){var ys=yearsService(u,yr);return ys>=15?30:ys>=3?25:t.days}
+  return t.days;
+}
+function typesFor(u){return DB.leaveTypes.filter(function(t){return !t.gender||t.gender===u.gender})}
+function used(u,tid,yr,status){return DB.requests.filter(function(r){return r.userId===u.id&&r.typeId===tid&&r.status===status&&r.start.slice(0,4)==String(yr)}).reduce(function(a,r){return a+r.days},0)}
+function balance(u,t,yr){var e=entitlement(u,t,yr),a=used(u,t.id,yr,'Approved'),p=used(u,t.id,yr,'Pending');return{ent:e,used:a,pend:p,left:e-a}}
+function notify(uid,text){DB.notes.unshift({id:nid(),userId:uid,text:text,at:Date.now(),read:false})}
+function hrIds(){return DB.users.filter(function(u){return u.role==='hr'&&u.active}).map(function(u){return u.id})}
+function pending(){return DB.requests.filter(function(r){return r.status==='Pending'})}
+function onLeave(day){return DB.requests.filter(function(r){return r.status==='Approved'&&r.start<=day&&r.end>=day})}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+/* ---------- UI helpers ---------- */
+function $(id){return document.getElementById(id)}
+function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},3200)}
+function modal(html){$('modalRoot').innerHTML='<div class="modal" onclick="if(event.target===this)closeModal()"><div class="box">'+html+'</div></div>'}
+function closeModal(){$('modalRoot').innerHTML=''}
+function tag(s){return '<span class="tag '+s+'">'+s+'</span>'}
+function hero(t,s,act){$('hTitle').textContent=t;$('hSub').textContent=s;$('hAct').innerHTML=act||''}
+
+/* ---------- Auth ---------- */
+function demoFill(k){$('lEmail').value=k==='hr'?'hr@demo.ss':'achol@demo.ss';$('lPass').value=k==='hr'?'hr123':'staff123'}
+$('loginForm').onsubmit=function(e){
+  e.preventDefault();var em=$('lEmail').value.trim().toLowerCase(),pw=sha256($('lPass').value);
+  var u=DB.users.find(function(x){return x.email.toLowerCase()===em});
+  if(!u||u.pass!==pw){$('lErr').textContent='Wrong email or password.';$('lErr').classList.remove('hidden');return}
+  if(!u.active){$('lErr').textContent='This account is deactivated. Contact HR.';$('lErr').classList.remove('hidden');return}
+  $('lErr').classList.add('hidden');ME=u;try{sessionStorage.setItem(KEY+'_me',u.id)}catch(x){}
+  PAGE='dash';start();
+};
+function logout(){ME=null;try{sessionStorage.removeItem(KEY+'_me')}catch(x){}$('app').classList.add('hidden');$('login').classList.remove('hidden');$('lPass').value=''}
+
+/* ---------- Shell ---------- */
+function brand(){
+  $('sideLogo').innerHTML=companyLogo();$('sideCo').textContent=DB.company.name+' · '+DB.company.city;
+  $('loginCo').textContent=DB.company.name+' · '+DB.company.city+', South Sudan';
+  var f=DB.company.logo||('data:image/svg+xml,'+encodeURIComponent(logoSVG()));$('favicon').href=f;
+}
+function start(){$('login').classList.add('hidden');$('app').classList.remove('hidden');ME=user(ME.id);brand();
+  $('meAv').innerHTML=avatar(ME,38);$('meName').textContent=ME.name;$('meRole').textContent=ME.title+' · '+(ME.role==='hr'?'HR / Administrator':ME.dept);render()}
+function navItems(){
+  var hr=ME.role==='hr',p=pending().length,mine=DB.notes.filter(function(n){return n.userId===ME.id&&!n.read}).length;
+  var it=[['dash','🏠','Dashboard',mine]];
+  if(hr)it.push(['requests','📥','Leave Requests',p],['calendar','📅','Leave Calendar'],['staff','👥','Staff'],['reports','📊','Reports'],['settings','⚙️','Settings'],['apply','➕','Apply for Leave'],['mine','📄','My Requests'],['profile','👤','My Profile']);
+  else it.push(['apply','➕','Apply for Leave'],['mine','📄','My Requests'],['calendar','📅','Leave Calendar'],['profile','👤','My Profile']);
+  return it;
+}
+function go(p){PAGE=p;document.querySelector('aside').classList.remove('open');render();window.scrollTo(0,0)}
+function render(){
+  $('nav').innerHTML=navItems().map(function(i){return '<button class="'+(PAGE===i[0]?'on':'')+'" onclick="go(\''+i[0]+'\')"><span class="ic">'+i[1]+'</span>'+i[2]+(i[3]?'<span class="badge">'+i[3]+'</span>':'')+'</button>'}).join('');
+  var f={dash:ME.role==='hr'?hrDash:staffDash,apply:applyPage,mine:minePage,calendar:calPage,profile:profilePage,requests:reqPage,staff:staffPage,reports:reportPage,settings:settingsPage}[PAGE]||staffDash;
+  $('view').innerHTML=f();
+  if(PAGE==='apply')applyCalc();
+}
+
+/* ---------- Staff dashboard ---------- */
+function staffDash(){
+  var y=new Date().getFullYear(),d=new Date();
+  hero('Welcome, '+ME.name.split(' ')[0],ME.title+' · '+ME.dept+' · '+DB.company.name,'<button class="btn gold" onclick="go(\'apply\')">＋ Apply for leave</button>');
+  $('hTitle').innerHTML='<span class="who">'+avatar(ME,54)+'<span>Welcome, '+esc(ME.name.split(' ')[0])+'</span></span>';
+  var cards=typesFor(ME).map(function(t){var b=balance(ME,t,y),pc=b.ent?Math.min(100,b.used/b.ent*100):0;
+    return '<div class="card bal"><div class="t">'+esc(t.name)+'<small>'+y+'</small></div><div class="n">'+b.left+' <small>of '+b.ent+' days left</small></div><div class="bar"><i style="width:'+pc+'%;background:'+t.color+'"></i></div><div class="sub">'+b.used+' used · '+b.pend+' pending</div></div>'}).join('');
+  var mine=DB.requests.filter(function(r){return r.userId===ME.id}).sort(function(a,b){return b.applied-a.applied}).slice(0,5);
+  var t0=today(),cov=DB.requests.filter(function(r){return r.reliefId===ME.id&&(r.status==='Approved'||r.status==='Pending')&&r.end>=t0}).sort(function(a,b){return a.start<b.start?-1:1});
+  var covH=cov.length?'<div class="card cover" style="margin-bottom:16px"><h3>🤝 You are the relief person for</h3>'+cov.map(function(r){var o=user(r.userId);return '<div class="note read"><i style="background:var(--gold)"></i><div><b>'+esc(o.name)+'</b> · '+esc(o.title)+' · '+range(r.start,r.end)+' '+tag(r.status)+'<small>Duties: '+esc(r.duties||'—')+(o.phone?' · Contact while away: '+esc(r.contact||o.phone):'')+'</small></div></div>'}).join('')+'</div>':'';
+  return covH+'<div class="grid g3">'+cards+'</div><div class="grid g2" style="margin-top:16px"><div class="card"><h3>Recent requests</h3>'+reqTable(mine,false)+'</div><div class="card"><h3>Notifications</h3>'+notesHtml()+'</div></div>';
+}
+function notesHtml(){
+  var n=DB.notes.filter(function(x){return x.userId===ME.id}).slice(0,8);
+  var h=n.length?n.map(function(x){return '<div class="note '+(x.read?'read':'')+'"><i></i><div>'+esc(x.text)+'<small>'+fmtT(x.at)+'</small></div></div>'}).join(''):'<div class="empty">No notifications yet.</div>';
+  setTimeout(function(){if(!ME)return;var ch=false;DB.notes.forEach(function(x){if(x.userId===ME.id&&!x.read){x.read=true;ch=true}});if(ch)save()},1500);
+  return h;
+}
+function reqTable(list,who,act,rel){
+  if(!list.length)return '<div class="empty">No requests.</div>';
+  return '<div class="tbl"><table><tr>'+(who?'<th>Staff</th>':'')+'<th>Type</th><th>Dates</th><th>Days</th>'+(rel?'<th>Relief person</th>':'')+'<th>Status</th>'+(act?'<th></th>':'')+'</tr>'+list.map(function(r){var u=user(r.userId);
+    return '<tr>'+(who?'<td><div class="who">'+avatar(u,32)+'<div><b>'+esc(u.name)+'</b><div class="muted" style="font-size:12px">'+esc(u.dept)+'</div></div></div></td>':'')+'<td>'+esc(ltype(r.typeId).name)+'</td><td style="white-space:nowrap">'+range(r.start,r.end)+'</td><td>'+r.days+'</td>'+(rel?'<td>'+reliefLine(r)+'</td>':'')+'<td>'+tag(r.status)+'</td>'+(act?'<td>'+act(r)+'</td>':'')+'</tr>'}).join('')+'</table></div>';
+}
+
+/* ---------- HR dashboard ---------- */
+function hrDash(){
+  var y=new Date().getFullYear(),t=today(),now=new Date(),mon=t.slice(0,7);
+  var days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  hero('HR Dashboard',DB.company.name+' · '+days[now.getDay()]+', '+fmt(t),'<button class="btn gold" onclick="go(\'requests\')">Review requests</button>');
+  var act=DB.users.filter(function(u){return u.active}).length,p=pending(),ol=onLeave(t);
+  var monthDays=DB.requests.filter(function(r){return r.status==='Approved'&&r.start.slice(0,7)===mon}).reduce(function(a,r){return a+r.days},0);
+  var stat=function(n,l,c){return '<div class="card stat"><b style="color:'+c+'">'+n+'</b><span>'+l+'</span></div>'};
+  var byType=DB.leaveTypes.map(function(tp){return [tp,DB.requests.filter(function(r){return r.typeId===tp.id&&r.status==='Approved'&&r.start.slice(0,4)==String(y)}).reduce(function(a,r){return a+r.days},0)]});
+  var mx=Math.max.apply(null,byType.map(function(b){return b[1]}).concat([1]));
+  var up=DB.requests.filter(function(r){return r.status==='Approved'&&r.start>t}).sort(function(a,b){return a.start<b.start?-1:1}).slice(0,5);
+  var nextHol=DB.holidays.filter(function(h){return h.date>=t}).sort(function(a,b){return a.date<b.date?-1:1})[0];
+  return '<div class="grid g4">'+stat(act,'Active staff','var(--navy2)')+stat(p.length,'Pending requests','var(--warn)')+stat(ol.length,'On leave today','var(--green)')+stat(monthDays,'Leave days approved this month','var(--ok)')+'</div>'+
+   '<div class="grid g2" style="margin-top:16px"><div class="card"><h3>Waiting for your decision</h3>'+reqTable(p,true,function(r){return '<button class="btn sm" onclick="review(\''+r.id+'\')">View</button>'})+'</div>'+
+   '<div class="card"><h3>Days taken by leave type ('+y+', approved)</h3>'+byType.map(function(b){return '<div class="hbar"><span>'+esc(b[0].name)+'</span><div class="bar"><i style="width:'+(b[1]/mx*100)+'%;background:'+b[0].color+'"></i></div><b>'+b[1]+'</b></div>'}).join('')+'</div></div>'+
+   '<div class="grid g2" style="margin-top:16px"><div class="card"><h3>On leave today</h3>'+(ol.length?ol.map(function(r){return '<div class="note read"><i style="background:var(--ok)"></i><div><b>'+esc(user(r.userId).name)+'</b> · '+esc(ltype(r.typeId).name)+'<small>Back after '+fmt(r.end)+' · Covered by '+reliefLine(r)+'</small></div></div>'}).join(''):'<div class="empty">Everyone is in today.</div>')+
+   '<h3 style="margin-top:14px">Coming up</h3>'+(up.length?up.map(function(r){return '<div class="muted">'+fmt(r.start)+' · '+esc(user(r.userId).name)+' ('+r.days+' days)</div>'}).join(''):'<div class="empty">No approved leave coming up.</div>')+
+   (nextHol?'<div class="info">Next public holiday: <b>'+esc(nextHol.name)+'</b>, '+fmt(nextHol.date)+'</div>':'')+'</div>'+
+   '<div class="card"><h3>Notifications</h3>'+notesHtml()+'</div></div>';
+}
+
+/* ---------- Apply ---------- */
+function applyPage(){
+  var y=new Date().getFullYear();
+  hero('Apply for Leave','Fill in the form. HR is notified straight away.');
+  var others=DB.users.filter(function(u){return u.active&&u.id!==ME.id});
+  return '<div class="grid" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)"><div class="card"><form id="applyForm">'+
+   '<label>Leave type</label><select id="aType" onchange="applyCalc()">'+typesFor(ME).map(function(t){return '<option value="'+t.id+'">'+esc(t.name)+'</option>'}).join('')+'</select>'+
+   '<div class="row"><div><label>Start date</label><input type="date" id="aStart" onchange="applyCalc()" required></div><div><label>End date</label><input type="date" id="aEnd" onchange="applyCalc()" required></div></div>'+
+   '<div id="aInfo" class="info">Choose your dates to see how many working days this uses.</div>'+
+   '<label>Reason</label><textarea id="aReason" required placeholder="e.g. Visiting family in Wau"></textarea>'+
+   '<div class="relief"><b>Relief person</b><div class="sub" style="margin-top:2px">The colleague who will take care of your work while you are away. They are notified and HR sees their name.</div>'+
+   '<label>Relief person (covers your work)</label><select id="aHand" onchange="applyCalc()" required><option value="">— Select the colleague covering for you —</option>'+others.map(function(u){return '<option value="'+u.id+'">'+esc(u.name)+' · '+esc(u.title)+'</option>'}).join('')+'</select>'+
+   '<div id="aRelInfo" class="sub"></div>'+
+   '<label>Duties handed over</label><textarea id="aDuties" required placeholder="e.g. Approve payments to suppliers, answer client calls, send the weekly report on Friday"></textarea></div>'+
+   '<label>Contact while on leave</label><input id="aContact" value="'+esc(ME.phone||ME.email)+'">'+
+   '<button class="btn" id="aBtn" style="margin-top:16px">Submit application</button></form></div>'+
+   '<div class="card"><h3>Your balances, '+y+'</h3><div class="tbl"><table>'+typesFor(ME).map(function(t){var b=balance(ME,t,y);return '<tr><td>'+esc(t.name)+'</td><td style="text-align:right"><b>'+b.left+'</b> / '+b.ent+'</td></tr>'}).join('')+'</table></div>'+
+   '<div class="sub">Weekends'+(DB.settings.satWork?' (Sundays)':'')+' and South Sudan public holidays are not counted as leave days.</div></div></div>';
+}
+function applyCheck(){
+  var t=ltype($('aType').value),a=$('aStart').value,b=$('aEnd').value;
+  if(!a||!b)return{ok:false,msg:'Choose your dates to see how many working days this uses.',soft:true};
+  if(b<a)return{ok:false,msg:'The end date is before the start date.'};
+  var n=workDays(a,b);if(!n)return{ok:false,msg:'These dates are all weekends or public holidays.'};
+  var bal=balance(ME,t,+a.slice(0,4)),left=bal.left-bal.pend;
+  if(n>left)return{ok:false,msg:'Not enough days: this request uses '+n+' working days but you have '+left+' '+t.name+' days left (after pending requests).'};
+  var ov=DB.requests.find(function(r){return r.userId===ME.id&&(r.status==='Pending'||r.status==='Approved')&&r.start<=b&&r.end>=a});
+  if(ov)return{ok:false,msg:'These dates overlap your '+ltype(ov.typeId).name+' request for '+fmt(ov.start)+' – '+fmt(ov.end)+'.'};
+  var rid=$('aHand').value;
+  if(rid){var bz=reliefBusy(rid,a,b);if(bz)return{ok:false,msg:esc(user(rid).name)+' is also away from '+fmt(bz.start)+' to '+fmt(bz.end)+'. Choose another relief person.'}}
+  var hol=DB.holidays.filter(function(h){return h.date>=a&&h.date<=b}).map(function(h){return h.name});
+  return{ok:true,n:n,msg:'This request uses <b>'+n+'</b> working days. You will have <b>'+(left-n)+'</b> '+esc(t.name)+' days left (after pending requests).'+(hol.length?' Public holidays not counted: '+esc(hol.join(', '))+'.':'')};
+}
+function applyCalc(){
+  var f=$('applyForm');if(!f)return;var c=applyCheck(),i=$('aInfo');
+  i.innerHTML=c.msg;i.className='info'+(c.ok||c.soft?'':' bad');
+  var rp=$('aHand').value?user($('aHand').value):null;$('aRelInfo').innerHTML=rp?'Contact: '+esc(rp.phone||rp.email)+' · '+esc(rp.dept):'';
+  f.onsubmit=function(e){e.preventDefault();var c=applyCheck();if(!c.ok){toast('Please fix the problem shown in the form first.');return}
+    if(!$('aHand').value){toast('Choose the relief person who will cover your work.');return}
+    var r={id:nid(),userId:ME.id,typeId:$('aType').value,start:$('aStart').value,end:$('aEnd').value,days:c.n,reason:$('aReason').value.trim(),reliefId:$('aHand').value,handover:user($('aHand').value).name,duties:$('aDuties').value.trim(),contact:$('aContact').value.trim(),status:'Pending',comment:'',applied:Date.now(),decided:null};
+    DB.requests.push(r);hrIds().forEach(function(h){if(h!==ME.id)notify(h,ME.name+' applied for '+r.days+' day(s) of '+ltype(r.typeId).name+' from '+fmt(r.start)+'. Relief person: '+user(r.reliefId).name+'.')});
+    notify(r.reliefId,ME.name+' has named you as relief person from '+fmt(r.start)+' to '+fmt(r.end)+' (waiting for HR approval). Duties: '+r.duties);
+    save();toast('Application sent to HR.');go('mine')};
+}
+
+/* ---------- My requests ---------- */
+function minePage(){
+  hero('My Requests','Track or cancel your leave applications.');
+  var l=DB.requests.filter(function(r){return r.userId===ME.id}).sort(function(a,b){return b.applied-a.applied});
+  return '<div class="card">'+reqTable(l,false,function(r){return (r.status==='Pending'?'<button class="btn sm ghost" onclick="cancelReq(\''+r.id+'\')">Cancel</button> ':'')+(r.comment?'<div class="muted" style="font-size:12px;margin-top:4px">HR: '+esc(r.comment)+'</div>':'')},true)+'</div>';
+}
+function cancelReq(id){if(!confirm('Cancel this request?'))return;var r=DB.requests.find(function(x){return x.id===id});r.status='Cancelled';r.decided=Date.now();save();toast('Request cancelled.');render()}
+
+/* ---------- HR: requests ---------- */
+var RF={status:'Pending',type:'',q:''};
+function reqPage(){
+  hero('Leave Requests','Approve or reject applications from staff.');
+  var l=DB.requests.filter(function(r){var u=user(r.userId);return(!RF.status||r.status===RF.status)&&(!RF.type||r.typeId===RF.type)&&(!RF.q||u.name.toLowerCase().indexOf(RF.q.toLowerCase())>-1)}).sort(function(a,b){return b.applied-a.applied});
+  return '<div class="filters"><select onchange="RF.status=this.value;render()">'+['Pending','Approved','Rejected','Cancelled',''].map(function(s){return '<option value="'+s+'" '+(RF.status===s?'selected':'')+'>'+(s||'All statuses')+'</option>'}).join('')+'</select>'+
+   '<select onchange="RF.type=this.value;render()"><option value="">All leave types</option>'+DB.leaveTypes.map(function(t){return '<option value="'+t.id+'" '+(RF.type===t.id?'selected':'')+'>'+esc(t.name)+'</option>'}).join('')+'</select>'+
+   '<input placeholder="Search staff name…" value="'+esc(RF.q)+'" onchange="RF.q=this.value;render()"></div><div class="card">'+reqTable(l,true,function(r){return '<button class="btn sm" onclick="review(\''+r.id+'\')">View</button>'},true)+'</div>';
+}
+function review(id){
+  var r=DB.requests.find(function(x){return x.id===id}),u=user(r.userId),t=ltype(r.typeId),b=balance(u,t,+r.start.slice(0,4));
+  modal('<div class="head"><div class="who">'+avatar(u,52)+'<div><h2 style="margin:0">Leave request '+tag(r.status)+'</h2><div class="muted">'+esc(u.name)+'</div></div></div></div><div class="kv"><div>Staff</div><div>'+esc(u.name)+' · '+esc(u.title)+', '+esc(u.dept)+'</div><div>Leave type</div><div>'+esc(t.name)+'</div><div>Dates</div><div>'+fmt(r.start)+' – '+fmt(r.end)+' ('+r.days+' working days)</div><div>Balance</div><div>'+b.left+' '+esc(t.name)+' days left'+(r.status==='Pending'?' before this request':'')+'</div><div>Reason</div><div>'+esc(r.reason)+'</div><div>Relief person</div><div>'+reliefLine(r)+(r.reliefId&&reliefBusy(r.reliefId,r.start,r.end)?'<div class="info bad" style="margin-top:4px">'+esc(user(r.reliefId).name)+' also has leave on these dates.</div>':'')+'</div><div>Duties handed over</div><div>'+esc(r.duties||'—')+'</div><div>Contact</div><div>'+esc(r.contact||'—')+'</div><div>Applied on</div><div>'+fmtT(r.applied)+'</div>'+(r.comment?'<div>HR comment</div><div>'+esc(r.comment)+'</div>':'')+'</div>'+
+   (r.status==='Pending'?'<label>Comment to staff (optional for approval, required for rejection)</label><textarea id="rCom"></textarea><div class="info bad hidden" id="rErr"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn r" onclick="decide(\''+id+'\',\'Rejected\')">Reject</button><button class="btn g" onclick="decide(\''+id+'\',\'Approved\')">Approve</button><button class="btn ghost" onclick="closeModal()">Close</button></div>':'<div style="text-align:right;margin-top:14px"><button class="btn ghost" onclick="closeModal()">Close</button></div>'));
+}
+function decide(id,st){
+  var r=DB.requests.find(function(x){return x.id===id}),c=$('rCom').value.trim();
+  if(st==='Rejected'&&!c){$('rErr').textContent='Please give a reason for rejecting.';$('rErr').classList.remove('hidden');return}
+  if(st==='Approved'){var u=user(r.userId),b=balance(u,ltype(r.typeId),+r.start.slice(0,4));if(r.days>b.left){$('rErr').textContent='Only '+b.left+' days left. Cannot approve.';$('rErr').classList.remove('hidden');return}}
+  r.status=st;r.comment=c;r.decided=Date.now();
+  notify(r.userId,'Your '+ltype(r.typeId).name+' request for '+fmt(r.start)+' – '+fmt(r.end)+' was '+st.toLowerCase()+'.'+(c?' Comment: '+c:''));
+  if(r.reliefId){if(st==='Approved')notify(r.reliefId,'Please cover for '+user(r.userId).name+' from '+fmt(r.start)+' to '+fmt(r.end)+'. Duties: '+(r.duties||'see '+user(r.userId).name.split(' ')[0]+' before they leave')+'.');
+    else notify(r.reliefId,user(r.userId).name+"'s leave was rejected, so you do not need to cover for them.");}
+  save();closeModal();toast('Request '+st.toLowerCase()+'. The staff member'+(r.reliefId?' and relief person have':' has')+' been notified.');render();
+}
+
+/* ---------- Calendar ---------- */
+function calPage(){
+  if(!CAL){var d=new Date();CAL={y:d.getFullYear(),m:d.getMonth()}}
+  var full=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  hero('Leave Calendar','See who is away, so work can be planned.','<div style="display:flex;gap:6px;align-items:center"><button class="btn sm ghost" onclick="calMove(-1)">‹</button><b style="min-width:130px;text-align:center">'+full[CAL.m]+' '+CAL.y+'</b><button class="btn sm ghost" onclick="calMove(1)">›</button></div>');
+  var first=new Date(CAL.y,CAL.m,1),off=(first.getDay()+6)%7,d=new Date(CAL.y,CAL.m,1-off),t=today();
+  var h='<div class="cal">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(function(x){return '<div class="dh">'+x+'</div>'}).join('');
+  for(var i=0;i<42;i++){var s=iso(d),ev='';
+    DB.holidays.forEach(function(x){if(x.date===s)ev+='<span class="ev h">'+esc(x.name)+'</span>'});
+    DB.requests.forEach(function(r){if((r.status==='Approved'||r.status==='Pending')&&r.start<=s&&r.end>=s&&!isWeekend(d))ev+='<span class="ev '+(r.status==='Approved'?'a':'p')+'" title="'+esc(user(r.userId).name+' · '+ltype(r.typeId).name+(relief(r)?' · covered by '+relief(r).name:''))+'">'+esc(user(r.userId).name.split(' ')[0])+' · '+esc(ltype(r.typeId).name.split(' ')[0])+'</span>'});
+    h+='<div class="d '+(d.getMonth()!==CAL.m?'out ':'')+(isWeekend(d)?'we ':'')+(s===t?'today':'')+'"><span class="num">'+d.getDate()+'</span>'+ev+'</div>';d.setDate(d.getDate()+1)}
+  return '<div class="card">'+h+'</div><div class="legend"><span class="ev a">Approved</span><span class="ev p">Pending</span><span class="ev h">Public holiday</span></div>';
+}
+function calMove(n){CAL.m+=n;if(CAL.m<0){CAL.m=11;CAL.y--}if(CAL.m>11){CAL.m=0;CAL.y++}render()}
+
+/* ---------- Staff ---------- */
+var SQ='';
+function staffPage(){
+  var y=new Date().getFullYear();
+  hero('Staff','Add staff, update details and see every balance.','<button class="btn gold" onclick="editStaff()">＋ Add staff</button>');
+  var l=DB.users.filter(function(u){return !SQ||(u.name+u.email+u.dept).toLowerCase().indexOf(SQ.toLowerCase())>-1});
+  return '<div class="filters"><input placeholder="Search staff…" value="'+esc(SQ)+'" onchange="SQ=this.value;render()"></div><div class="card"><div class="tbl"><table><tr><th>Name</th><th>Job title</th><th>Department</th><th>Role</th><th>Annual days left</th><th>Status</th><th></th></tr>'+
+   l.map(function(u){var b=balance(u,ltype('annual'),y);return '<tr><td><div class="who">'+avatar(u,36)+'<div><b>'+esc(u.name)+'</b><div class="muted" style="font-size:12px">'+esc(u.email)+'</div></div></div></td><td>'+esc(u.title)+'</td><td>'+esc(u.dept)+'</td><td>'+(u.role==='hr'?'HR':'Staff')+'</td><td>'+b.left+' / '+b.ent+'</td><td>'+tag(u.active?'Active':'Inactive')+'</td><td><button class="btn sm ghost" onclick="editStaff(\''+u.id+'\')">Edit</button></td></tr>'}).join('')+'</table></div></div>';
+}
+var DEPTS=['Administration','Finance','Human Resources','ICT','Operations','Programmes','Procurement','Sales','Security','Logistics'];
+var SPH;
+function staffPhotoSet(f){readPhoto(f,function(d){SPH=d;$('sPhotoWrap').innerHTML=photoBox(null,d,'staffPhotoSet','staffPhotoDel')})}
+function staffPhotoDel(){SPH=null;$('sPhotoWrap').innerHTML=photoBox(null,null,'staffPhotoSet','staffPhotoDel')}
+function editStaff(id){
+  var u=id?user(id):{name:'',email:'',title:'',dept:'Administration',gender:'F',role:'staff',phone:'+211 ',start:today(),active:true};
+  SPH=u.photo||null;
+  modal('<div class="head"><h2>'+(id?'Edit staff':'Add staff')+'</h2></div><form id="sf"><div id="sPhotoWrap">'+photoBox(u,SPH,'staffPhotoSet','staffPhotoDel')+'</div><label>Full name</label><input id="sName" required value="'+esc(u.name)+'">'+
+   '<div class="row"><div><label>Email</label><input id="sEmail" type="email" required value="'+esc(u.email)+'"></div><div><label>Phone</label><input id="sPhone" value="'+esc(u.phone)+'"></div></div>'+
+   '<div class="row"><div><label>Job title</label><input id="sTitle" required value="'+esc(u.title)+'"></div><div><label>Department</label><input id="sDept" list="dl" value="'+esc(u.dept)+'"><datalist id="dl">'+DEPTS.map(function(d){return '<option>'+d+'</option>'}).join('')+'</datalist></div></div>'+
+   '<div class="row"><div><label>Gender</label><select id="sGen"><option value="F" '+(u.gender==='F'?'selected':'')+'>Female</option><option value="M" '+(u.gender==='M'?'selected':'')+'>Male</option></select></div><div><label>Role</label><select id="sRole"><option value="staff">Staff</option><option value="hr" '+(u.role==='hr'?'selected':'')+'>HR / Administrator</option></select></div></div>'+
+   '<div class="row"><div><label>Start date (sets annual leave by years of service)</label><input id="sStart" type="date" value="'+esc(u.start)+'"></div><div><label>'+(id?'New password (leave blank to keep)':'Password')+'</label><input id="sPass" type="text" '+(id?'':'required')+'></div></div>'+
+   (id?'<label><input type="checkbox" id="sAct" style="width:auto" '+(u.active?'checked':'')+'> Active (can sign in)</label>':'')+
+   '<div id="sErr" class="info bad hidden"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Save</button></div></form>');
+  $('sf').onsubmit=function(e){e.preventDefault();var em=$('sEmail').value.trim().toLowerCase();
+    if(DB.users.some(function(x){return x.email.toLowerCase()===em&&x.id!==id})){$('sErr').textContent='Another account already uses this email.';$('sErr').classList.remove('hidden');return}
+    var o=id?user(id):{id:nid()};
+    o.name=$('sName').value.trim();o.email=em;o.phone=$('sPhone').value.trim();o.title=$('sTitle').value.trim();o.dept=$('sDept').value.trim();o.gender=$('sGen').value;o.role=$('sRole').value;o.start=$('sStart').value;
+    if($('sPass').value)o.pass=sha256($('sPass').value);o.active=id?$('sAct').checked:true;o.photo=SPH||null;
+    if(!id)DB.users.push(o);if(o.id===ME.id){ME=o;$('meAv').innerHTML=avatar(ME,38)}try{save();localStorage.getItem(KEY)}catch(x){}closeModal();toast('Staff saved.');render()};
+}
+
+/* ---------- Reports ---------- */
+function reportPage(){
+  var y=new Date().getFullYear();
+  hero('Reports','Leave balances and history. Download for Excel or print.','<div class="noprint" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm ghost" onclick="csvBal()">⬇ Balances (CSV)</button><button class="btn sm ghost" onclick="csvReq()">⬇ All requests (CSV)</button><button class="btn sm gold" onclick="window.print()">🖨 Print</button></div>');
+  var ts=DB.leaveTypes,st=function(s){return DB.requests.filter(function(r){return r.status===s&&r.start.slice(0,4)==String(y)}).length};
+  return '<div class="card"><h3>'+esc(DB.company.name)+' · Leave days used in '+y+' (approved)</h3><div class="tbl"><table><tr><th>Staff</th><th>Department</th>'+ts.map(function(t){return '<th>'+esc(t.name.replace(' Leave',''))+'</th>'}).join('')+'<th>Total</th></tr>'+
+   DB.users.filter(function(u){return u.active}).map(function(u){var tot=0;return '<tr><td>'+esc(u.name)+'</td><td>'+esc(u.dept)+'</td>'+ts.map(function(t){if(t.gender&&t.gender!==u.gender)return '<td class="muted">—</td>';var b=balance(u,t,y);tot+=b.used;return '<td>'+b.used+' / '+b.ent+'</td>'}).join('')+'<td><b>'+tot+'</b></td></tr>'}).join('')+'</table></div></div>'+
+   '<div class="grid g3" style="margin-top:16px"><div class="card stat"><b>'+st('Approved')+'</b><span>Approved requests ('+y+')</span></div><div class="card stat"><b>'+st('Pending')+'</b><span>Pending requests ('+y+')</span></div><div class="card stat"><b>'+st('Rejected')+'</b><span>Rejected requests ('+y+')</span></div></div>';
+}
+function dl(name,text,type){var b=new Blob([text],{type:type||'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function csvRow(a){return a.map(function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')}
+function csvBal(){var y=new Date().getFullYear(),rows=[['Name','Department'].concat(DB.leaveTypes.map(function(t){return t.name+' entitled'}),DB.leaveTypes.map(function(t){return t.name+' used'}),DB.leaveTypes.map(function(t){return t.name+' left'}))];
+  DB.users.forEach(function(u){var e=[],us=[],l=[];DB.leaveTypes.forEach(function(t){var b=balance(u,t,y);e.push(b.ent);us.push(b.used);l.push(b.left)});rows.push([u.name,u.dept].concat(e,us,l))});
+  dl('leave-balances-'+y+'.csv',rows.map(csvRow).join('\n'))}
+function csvReq(){var rows=[['Staff','Department','Leave type','Start','End','Working days','Status','Reason','Relief person','Relief phone','Duties handed over','HR comment','Applied']];
+  DB.requests.forEach(function(r){var u=user(r.userId);rows.push([u.name,u.dept,ltype(r.typeId).name,r.start,r.end,r.days,r.status,r.reason,relief(r)?relief(r).name:'',relief(r)?relief(r).phone:'',r.duties||'',r.comment,fmtT(r.applied)])});
+  dl('leave-requests.csv',rows.map(csvRow).join('\n'))}
+
+/* ---------- Settings ---------- */
+var TOWNS=['Juba','Wau','Malakal','Bor','Yei','Torit','Rumbek','Aweil','Bentiu','Kuajok','Yambio','Nimule','Renk','Kapoeta'];
+function settingsPage(){
+  hero('Settings','Company profile, leave rules, public holidays and backups.');
+  var c=DB.company,hs=DB.holidays.slice().sort(function(a,b){return a.date<b.date?-1:1});
+  return '<div class="grid g2"><div class="card"><h3>Company profile</h3><form id="coForm"><div style="display:flex;gap:14px;align-items:center"><span id="coPrev">'+(c.logo?'<img class="logo-prev" src="'+c.logo+'">':'<span style="display:block;width:64px">'+logoSVG()+'</span>')+'</span><div><input type="file" id="coLogo" accept="image/*" style="width:auto"><div class="sub">Your logo shows in the menu and the browser tab. '+(c.logo?'<a href="#" onclick="DB.company.logo=null;save();brand();render();return false">Use the NileLeave logo</a>':'')+'</div></div></div>'+
+   '<label>Company name</label><input id="coName" value="'+esc(c.name)+'">'+
+   '<div class="row"><div><label>Town</label><input id="coCity" list="towns" value="'+esc(c.city)+'"><datalist id="towns">'+TOWNS.map(function(t){return '<option>'+t+'</option>'}).join('')+'</datalist></div><div><label>State</label><input id="coState" value="'+esc(c.state)+'"></div></div>'+
+   '<label>Address</label><input id="coAddr" value="'+esc(c.address)+'"><div class="row"><div><label>Phone</label><input id="coPhone" value="'+esc(c.phone)+'"></div><div><label>HR email</label><input id="coMail" value="'+esc(c.email)+'"></div></div>'+
+   '<label><input type="checkbox" id="coSat" style="width:auto" '+(DB.settings.satWork?'checked':'')+'> Saturday is a working day (only Sundays are not counted)</label>'+
+   '<button class="btn" style="margin-top:12px">Save company profile</button></form></div>'+
+   '<div class="card"><h3>Leave types and entitlements</h3><div class="tbl"><table><tr><th>Leave type</th><th>Days a year</th><th>Rule</th></tr>'+DB.leaveTypes.map(function(t,i){return '<tr><td><input value="'+esc(t.name)+'" onchange="DB.leaveTypes['+i+'].name=this.value;save()"></td><td style="width:90px"><input type="number" min="0" value="'+t.days+'" onchange="DB.leaveTypes['+i+'].days=+this.value;save()"></td><td class="muted" style="font-size:12px">'+esc(t.note||'')+(t.gender?' · '+(t.gender==='F'?'women':'men')+' only':'')+'</td></tr>'}).join('')+'</table></div>'+
+   '<div class="sub">Annual leave is set automatically from each person\'s years of service. The number above is the starting entitlement.</div>'+
+   '<h3 style="margin-top:18px">Backup</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="backup()">⬇ Download backup</button><label class="btn sm ghost" style="margin:0;display:inline-block">⬆ Restore backup<input type="file" accept=".json" class="hidden" onchange="restore(this)"></label><button class="btn sm r" onclick="resetAll()">Reset to demo data</button></div><div class="sub">Data is stored in this browser. Download a backup every week.</div></div></div>'+
+   '<div class="card" style="margin-top:16px"><div class="head"><h3 style="margin:0">South Sudan public holidays</h3><div style="display:flex;gap:8px"><input type="date" id="hDate" style="width:auto"><input id="hName" placeholder="Holiday name" style="width:200px"><button class="btn sm" onclick="addHol()">Add</button></div></div>'+
+   '<div class="sub" style="margin-bottom:10px">Eid dates depend on the moon. Confirm them with the government announcement each year.</div><div class="tbl"><table><tr><th>Date</th><th>Day</th><th>Holiday</th><th></th></tr>'+hs.map(function(h){var d=parse(h.date);return '<tr><td>'+fmt(h.date)+'</td><td>'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+'</td><td>'+esc(h.name)+'</td><td><button class="btn sm ghost" onclick="delHol(\''+h.date+'\',\''+esc(h.name).replace(/'/g,"\\'")+'\')">Remove</button></td></tr>'}).join('')+'</table></div></div>';
+}
+document.addEventListener('submit',function(e){
+  if(e.target.id!=='coForm')return;e.preventDefault();var c=DB.company,f=$('coLogo').files[0];
+  c.name=$('coName').value.trim()||c.name;c.city=$('coCity').value.trim();c.state=$('coState').value.trim();c.address=$('coAddr').value.trim();c.phone=$('coPhone').value.trim();c.email=$('coMail').value.trim();DB.settings.satWork=$('coSat').checked;
+  var fin=function(){save();brand();toast('Company profile saved.');render()};
+  if(f){if(f.size>600000){toast('Logo is too large. Use an image under 600 KB.');return}var r=new FileReader();r.onload=function(){c.logo=r.result;fin()};r.readAsDataURL(f)}else fin();
+});
+function addHol(){var d=$('hDate').value,n=$('hName').value.trim();if(!d||!n){toast('Enter a date and a name.');return}DB.holidays.push({date:d,name:n});save();render()}
+function delHol(d,n){DB.holidays=DB.holidays.filter(function(h){return!(h.date===d&&h.name===n)});save();render()}
+function backup(){dl('nileleave-backup-'+today()+'.json',JSON.stringify(DB,null,1),'application/json')}
+function restore(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d.users||!d.requests)throw 0;if(!confirm('Replace all current data with this backup?'))return;DB=d;save();ME=user(ME.id);toast('Backup restored.');start()}catch(e){toast('That file is not a NileLeave backup.')}};r.readAsText(f)}
+function resetAll(){if(!confirm('Delete all data and go back to the demo company?'))return;try{localStorage.removeItem(KEY)}catch(e){}load();fixDays();save();logout();brand();toast('Demo data restored.')}
+
+/* ---------- Profile ---------- */
+function profilePage(){
+  hero('My Profile',ME.name+' · '+ME.title);
+  return '<div class="grid g2"><div class="card"><h3>My details</h3><div id="pPhotoWrap" style="margin-bottom:12px">'+photoBox(ME,ME.photo,'myPhotoSet','myPhotoDel')+'</div><div class="kv"><div>Name</div><div>'+esc(ME.name)+'</div><div>Email</div><div>'+esc(ME.email)+'</div><div>Department</div><div>'+esc(ME.dept)+'</div><div>Job title</div><div>'+esc(ME.title)+'</div><div>Start date</div><div>'+fmt(ME.start)+'</div><div>Company</div><div>'+esc(DB.company.name)+', '+esc(DB.company.city)+'</div></div>'+
+   '<label>Phone</label><input id="pPhone" value="'+esc(ME.phone)+'"><button class="btn" style="margin-top:12px" onclick="ME.phone=$(\'pPhone\').value.trim();save();toast(\'Phone saved.\')">Save phone</button></div>'+
+   '<div class="card"><h3>Change password</h3><label>Current password</label><input type="password" id="p0"><label>New password</label><input type="password" id="p1"><label>Repeat new password</label><input type="password" id="p2"><button class="btn" style="margin-top:12px" onclick="chPass()">Change password</button></div></div>';
+}
+function myPhotoSet(f){readPhoto(f,function(d){ME.photo=d;if(!saveOk()){ME.photo=null;return}toast('Photo saved.');$('meAv').innerHTML=avatar(ME,38);render()})}
+function myPhotoDel(){ME.photo=null;save();toast('Photo removed.');$('meAv').innerHTML=avatar(ME,38);render()}
+function saveOk(){try{localStorage.setItem(KEY,JSON.stringify(DB));return true}catch(e){toast('Browser storage is full. Remove some photos or download a backup.');return false}}
+function chPass(){if(sha256($('p0').value)!==ME.pass){toast('Current password is wrong.');return}if($('p1').value.length<6){toast('Use at least 6 characters.');return}if($('p1').value!==$('p2').value){toast('The new passwords do not match.');return}ME.pass=sha256($('p1').value);save();toast('Password changed.');render()}
+
+/* ---------- Boot ---------- */
+$('loginScene').innerHTML=scene('dusk');$('loginLogo').innerHTML=logoSVG();
+$('heroScene').innerHTML=scene('day').replace('viewBox="0 0 1600 900"','viewBox="0 380 1600 400"');$('sidePattern').innerHTML=pattern();
+load();fixDays();save();brand();
+(function(){var id=null;try{id=sessionStorage.getItem(KEY+'_me')}catch(e){}if(id){var u=DB.users.find(function(x){return x.id===id});if(u&&u.active){ME=u;start()}}})();
+</script>
+</body>
+</html>
